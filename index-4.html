@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MERKEZ — Roblox Grup Personel Yönetim Sistemi">
+<meta name="theme-color" content="#080a06">
+<meta property="og:title" content="MERKEZ — Personel Yönetim Sistemi">
+<meta property="og:description" content="Roblox grup personellerini yönet, rütbe ver, Lua scripti aktar.">
+<meta property="og:type" content="website">
+<title>MERKEZ — Personel Yönetim Sistemi</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Share+Tech+Mono&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a06;--panel:#0c0f09;--card:#111408;--card2:#161a0e;--border:#2a3018;--border2:#3a4520;--green:#4ade80;--lime:#a3e635;--olive:#6b7c3a;--yellow:#fbbf24;--red:#ef4444;--text:#d4e0b0;--muted:#5a6840;--dim:#3a4228;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Oswald',sans-serif;font-weight:300;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999;}
+/* HEADER */
+header{height:58px;background:linear-gradient(90deg,#0a0d06,#111808 50%,#0a0d06);border-bottom:2px solid var(--border2);display:flex;align-items:center;padding:0 20px;gap:0;position:relative;box-shadow:0 2px 20px rgba(0,0,0,0.8);}
+header::before,header::after{content:'';position:absolute;width:60px;height:2px;background:var(--lime);top:-2px;}
+header::after{right:0;}
+.logo-block{display:flex;align-items:center;gap:14px;padding-right:24px;border-right:1px solid var(--border2);}
+.logo-emblem{width:40px;height:40px;border:2px solid var(--lime);display:flex;align-items:center;justify-content:center;font-size:22px;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);background:rgba(163,230,53,0.08);box-shadow:0 0 12px rgba(163,230,53,0.2);}
+.logo-text{font-family:'Black Ops One',sans-serif;font-size:24px;letter-spacing:5px;color:var(--lime);text-shadow:0 0 20px rgba(163,230,53,0.4);}
+.logo-sub{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:3px;margin-top:2px;}
+.header-nav{flex:1;display:flex;align-items:center;padding:0 20px;gap:4px;}
+.nav-btn{background:transparent;border:1px solid transparent;color:var(--muted);font-family:'Oswald',sans-serif;font-size:12px;font-weight:500;letter-spacing:2px;padding:6px 14px;cursor:pointer;text-transform:uppercase;transition:all 0.15s;border-radius:1px;}
+.nav-btn:hover{color:var(--text);border-color:var(--border2);}
+.nav-btn.active{color:var(--lime);border-color:var(--lime);background:rgba(163,230,53,0.06);}
+.header-right{display:flex;align-items:center;gap:10px;padding-left:20px;border-left:1px solid var(--border2);}
+.clock{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--green);letter-spacing:2px;}
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:258px 1fr;height:calc(100vh - 58px);}
+/* SIDEBAR */
+.sidebar{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sb-sec{border-bottom:1px solid var(--border);}
+.sb-hdr{padding:9px 12px;display:flex;align-items:center;justify-content:space-between;background:var(--card2);cursor:pointer;user-select:none;}
+.sb-title{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--lime);text-transform:uppercase;}
+.add-mini{background:transparent;border:1px solid var(--border2);color:var(--olive);font-size:14px;width:20px;height:20px;border-radius:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;line-height:1;}
+.add-mini:hover{border-color:var(--lime);color:var(--lime);}
+.sb-body{overflow-y:auto;max-height:200px;}
+.sb-body::-webkit-scrollbar{width:3px;}
+.sb-body::-webkit-scrollbar-thumb{background:var(--border2);}
+.sb-item{padding:7px 12px 7px 18px;font-size:13px;font-weight:400;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:7px;transition:all 0.12s;border-left:2px solid transparent;}
+.sb-item:before{content:'▸';font-size:9px;opacity:0.3;}
+.sb-item:hover{color:var(--text);background:var(--card);border-left-color:var(--border2);}
+.sb-item.active{color:var(--lime);background:rgba(163,230,53,0.05);border-left-color:var(--lime);}
+.sb-item.active:before{opacity:1;}
+.sb-cnt{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);}
+.sidebar-footer{margin-top:auto;padding:10px;border-top:1px solid var(--border);}
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow:hidden;}
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--border);background:var(--card);}
+.stat{padding:9px 14px;border-right:1px solid var(--border);}
+.stat:last-child{border-right:none;}
+.stat-val{font-family:'Share Tech Mono',monospace;font-size:19px;color:var(--lime);line-height:1;}
+.stat-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+/* TOOLBAR */
+.toolbar{padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.sw{flex:1;position:relative;}
+.sw input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:1px;padding:6px 10px 6px 30px;color:var(--text);font-family:'Oswald',sans-serif;font-size:12px;font-weight:300;outline:none;transition:border-color 0.15s;letter-spacing:1px;}
+.sw input:focus{border-color:var(--lime);}
+.sw input::placeholder{color:var(--dim);}
+.si{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;}
+select{background:var(--card);border:1px solid var(--border);border-radius:1px;padding:6px 8px;color:var(--text);font-family:'Oswald',sans-serif;font-size:12px;font-weight:300;letter-spacing:1px;outline:none;cursor:pointer;}
+select:focus{border-color:var(--lime);}
+select option{background:var(--card);}
+.btn{display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:1px;border:1px solid transparent;cursor:pointer;font-family:'Oswald',sans-serif;font-size:12px;font-weight:500;letter-spacing:2px;text-transform:uppercase;transition:all 0.15s;white-space:nowrap;}
+.btn-lime{background:var(--lime);color:#0a0d06;border-color:var(--lime);}
+.btn-lime:hover{background:#bef264;box-shadow:0 0 12px rgba(163,230,53,0.3);}
+.btn-outline{background:transparent;border-color:var(--border2);color:var(--muted);}
+.btn-outline:hover{border-color:var(--lime);color:var(--lime);}
+.btn-red{background:transparent;border-color:#7f1d1d;color:#f87171;}
+.btn-red:hover{background:rgba(239,68,68,0.1);border-color:var(--red);}
+.btn-sm{padding:3px 9px;font-size:10px;}
+/* TABLE */
+.table-wrap{flex:1;overflow-y:auto;}
+.table-wrap::-webkit-scrollbar{width:4px;}
+.table-wrap::-webkit-scrollbar-thumb{background:var(--border2);}
+table{width:100%;border-collapse:collapse;}
+thead{position:sticky;top:0;z-index:10;background:var(--card2);}
+th{padding:9px 12px;text-align:left;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--olive);border-bottom:1px solid var(--border2);text-transform:uppercase;cursor:pointer;user-select:none;white-space:nowrap;}
+th:hover{color:var(--lime);}
+tbody tr{border-bottom:1px solid rgba(42,48,24,0.4);transition:background 0.1s;}
+tbody tr:hover{background:rgba(163,230,53,0.02);}
+td{padding:8px 12px;font-size:13px;font-weight:400;vertical-align:middle;}
+.av-cell{display:flex;align-items:center;gap:9px;}
+.av{width:28px;height:28px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--lime);background:rgba(163,230,53,0.04);flex-shrink:0;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);}
+.p-name{font-weight:500;font-size:13px;}
+.p-id{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:1px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;border:1px solid;white-space:nowrap;}
+.b-rank{background:rgba(74,222,128,0.07);color:var(--green);border-color:rgba(74,222,128,0.2);}
+.b-kurum{background:rgba(251,191,36,0.07);color:var(--yellow);border-color:rgba(251,191,36,0.2);}
+.b-branch{background:rgba(163,230,53,0.07);color:var(--lime);border-color:rgba(163,230,53,0.2);}
+.b-sub{background:rgba(90,104,64,0.12);color:var(--olive);border-color:var(--border2);}
+.rl-1{color:#cd7f32;border-color:rgba(205,127,50,0.3);background:rgba(205,127,50,0.07);}
+.rl-2{color:#adb5bd;border-color:rgba(173,181,189,0.3);background:rgba(173,181,189,0.07);}
+.rl-3{color:#ffd700;border-color:rgba(255,215,0,0.3);background:rgba(255,215,0,0.07);}
+.rl-4{color:#4ade80;border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.07);}
+.rl-5{color:#a3e635;border-color:rgba(163,230,53,0.3);background:rgba(163,230,53,0.07);}
+.rl-6{color:#f87171;border-color:rgba(248,113,113,0.3);background:rgba(248,113,113,0.07);}
+.acts{display:flex;gap:4px;}
+/* MODALS */
+.overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.82);backdrop-filter:blur(3px);align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border2);width:90%;max-width:540px;max-height:90vh;overflow-y:auto;box-shadow:0 0 0 1px rgba(163,230,53,0.08),0 20px 60px rgba(0,0,0,0.9);animation:mIn 0.18s ease;position:relative;}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--lime),transparent);}
+@keyframes mIn{from{transform:translateY(12px) scale(0.98);opacity:0;}to{transform:none;opacity:1;}}
+.m-hdr{padding:16px 20px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.m-title{font-family:'Black Ops One',sans-serif;font-size:15px;letter-spacing:3px;color:var(--lime);}
+.m-x{background:transparent;border:1px solid var(--border2);color:var(--muted);width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;border-radius:1px;transition:all 0.15s;}
+.m-x:hover{border-color:var(--red);color:var(--red);}
+.m-body{padding:18px 20px;}
+.fg{margin-bottom:13px;}
+label{display:block;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--olive);margin-bottom:4px;text-transform:uppercase;}
+input[type=text],input[type=color],select,textarea{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:1px;padding:7px 10px;color:var(--text);font-family:'Oswald',sans-serif;font-size:13px;font-weight:300;letter-spacing:1px;outline:none;transition:border-color 0.15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--lime);}
+input::placeholder{color:var(--dim);}
+input[type=color]{height:38px;cursor:pointer;padding:3px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.m-foot{padding:12px 20px 16px;display:flex;gap:8px;justify-content:flex-end;}
+/* LUA */
+.lua-modal{max-width:680px;}
+.lua-code{background:#050705;border:1px solid var(--border);border-radius:1px;padding:14px;font-family:'Share Tech Mono',monospace;font-size:10px;color:#86efac;white-space:pre;overflow:auto;max-height:340px;line-height:1.6;}
+.lua-code::-webkit-scrollbar{width:4px;height:4px;}
+.lua-code::-webkit-scrollbar-thumb{background:var(--border2);}
+.mtabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--border);}
+.mtab{padding:7px 12px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.12s;text-transform:uppercase;}
+.mtab:hover{color:var(--text);}
+.mtab.active{color:var(--lime);border-bottom-color:var(--lime);}
+.mtab-c{display:none;}
+.mtab-c.active{display:block;}
+/* RANK EDIT */
+.rk-list{display:flex;flex-direction:column;gap:5px;}
+.rk-row{display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--border);padding:7px 9px;border-radius:1px;}
+.rk-num{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);width:18px;text-align:center;flex-shrink:0;}
+.rk-row input{flex:1;background:transparent;border:none;padding:0;font-size:13px;font-weight:500;}
+.rk-row input:focus{outline:none;}
+/* PAGES */
+.page{display:none;}
+.page.active{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.page-scroll{display:none;overflow-y:auto;padding:18px;}
+.page-scroll.active{display:block;}
+/* JSON */
+.json-ed{width:100%;height:260px;background:#050705;border:1px solid var(--border);border-radius:1px;padding:12px;color:#86efac;font-family:'Share Tech Mono',monospace;font-size:10px;resize:vertical;outline:none;line-height:1.6;}
+.json-ed:focus{border-color:var(--lime);}
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--card2);border:1px solid var(--border2);border-left:3px solid var(--lime);padding:9px 16px;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;box-shadow:0 8px 30px rgba(0,0,0,0.7);z-index:9000;animation:tIn 0.25s ease;display:flex;align-items:center;gap:8px;max-width:320px;}
+.toast.err{border-left-color:var(--red);}
+@keyframes tIn{from{transform:translateX(20px);opacity:0;}to{transform:none;opacity:1;}}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:var(--dim);gap:10px;}
+.empty-icon{font-size:36px;opacity:0.25;}
+.empty-txt{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;}
+.pg-title{font-family:'Black Ops One',sans-serif;font-size:15px;letter-spacing:3px;color:var(--lime);margin-bottom:14px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-block">
+    <div class="logo-emblem">⚔</div>
+    <div>
+      <div class="logo-text">MERKEZ</div>
+      <div class="logo-sub">PERSONEL YÖNETİM SİSTEMİ</div>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="pg('personnel',this)">PERSONEL</button>
+    <button class="nav-btn" onclick="pg('ranks',this)">RÜTBELER</button>
+    <button class="nav-btn" onclick="pg('kurumlar',this)">KURUMLAR</button>
+    <button class="nav-btn" onclick="pg('branslar',this)">BRANŞLAR</button>
+    <button class="nav-btn" onclick="pg('json',this)">JSON / EXPORT</button>
+  </nav>
+  <div class="header-right">
+    <div class="clock" id="clk">00:00:00</div>
+    <button class="btn btn-lime" onclick="openLua()">⬡ LUA AKTAR</button>
+    <button class="btn btn-outline" onclick="dlAllLuaDirect()" title="Tüm scriptleri .lua olarak indir" style="font-size:11px;">⬇ TÜMÜNÜ İNDİR</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sb-sec">
+      <div class="sb-hdr" onclick="toggleSB(this)">
+        <span class="sb-title">⭐ ANA RÜTBELER</span>
+        <button class="add-mini" onclick="event.stopPropagation();openMR()">+</button>
+      </div>
+      <div class="sb-body" id="sb_mr"></div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-hdr" onclick="toggleSB(this)">
+        <span class="sb-title">🏛 KURUMLAR</span>
+        <button class="add-mini" onclick="event.stopPropagation();openKurum()">+</button>
+      </div>
+      <div class="sb-body" id="sb_k"></div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-hdr" onclick="toggleSB(this)">
+        <span class="sb-title">🌿 BRANŞLAR</span>
+        <button class="add-mini" onclick="event.stopPropagation();openBranch()">+</button>
+      </div>
+      <div class="sb-body" id="sb_b"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn btn-lime" style="width:100%;" onclick="openPersonel()">+ YENİ PERSONEL</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-val" id="st0">0</div><div class="stat-lbl">PERSONEL</div></div>
+      <div class="stat"><div class="stat-val" id="st1">0</div><div class="stat-lbl">KURUM</div></div>
+      <div class="stat"><div class="stat-val" id="st2">0</div><div class="stat-lbl">BRANŞ</div></div>
+      <div class="stat"><div class="stat-val" id="st3">0</div><div class="stat-lbl">RÜTBE KADEMESİ</div></div>
+      <div class="stat"><div class="stat-val" id="st4" style="font-size:10px;padding-top:4px;">—</div><div class="stat-lbl">SON GÜNCELLEME</div></div>
+    </div>
+
+    <!-- PERSONEL PAGE -->
+    <div id="pg-personnel" class="page active">
+      <div class="toolbar">
+        <div class="sw"><span class="si">⌕</span><input type="text" id="srch" placeholder="İSİM, ID YA DA RÜTBE ARA..." oninput="renderT()"></div>
+        <select id="fk" onchange="renderT()"><option value="">TÜM KURUMLAR</option></select>
+        <select id="fb" onchange="renderT()"><option value="">TÜM BRANŞLAR</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th onclick="srt('username')">OYUNCU</th>
+            <th onclick="srt('mainRank')">ANA RÜTBE</th>
+            <th onclick="srt('kurum')">KURUM</th>
+            <th onclick="srt('kurumRank')">KURUM RÜTBESİ</th>
+            <th onclick="srt('branch')">BRANŞ</th>
+            <th onclick="srt('branchRank')">BRANŞ RÜTBESİ</th>
+            <th>İŞLEM</th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+        <div class="empty" id="emp" style="display:none;">
+          <div class="empty-icon">⚔</div>
+          <div class="empty-txt">HENÜZ PERSONEL YOK</div>
+          <button class="btn btn-lime btn-sm" onclick="openPersonel()">EKLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKS PAGE -->
+    <div id="pg-ranks" class="page-scroll"><div class="pg-title">ANA RÜTBE HİYERARŞİSİ</div><div id="rk-pg"></div></div>
+    <!-- KURUMLAR PAGE -->
+    <div id="pg-kurumlar" class="page-scroll"><div class="pg-title">KURUMLAR</div><div id="ku-pg"></div></div>
+    <!-- BRANSLAR PAGE -->
+    <div id="pg-branslar" class="page-scroll"><div class="pg-title">BRANŞLAR</div><div id="br-pg"></div></div>
+    <!-- JSON PAGE -->
+    <div id="pg-json" class="page-scroll"><div class="pg-title">JSON YÖNETİMİ</div><div id="js-pg"></div></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="mP">
+  <div class="modal">
+    <div class="m-hdr"><div class="m-title" id="mPt">YENİ PERSONEL</div><button class="m-x" onclick="cm('mP')">✕</button></div>
+    <div class="m-body">
+      <div class="fg-row">
+        <div class="fg"><label>KULLANICI ADI</label><input type="text" id="fu" placeholder="OyuncuAdi"></div>
+        <div class="fg"><label>ROBLOX USER ID</label><input type="text" id="fi" placeholder="123456789"></div>
+      </div>
+      <div class="fg"><label>ANA RÜTBE</label><select id="fmr"></select></div>
+      <div class="fg-row">
+        <div class="fg"><label>KURUM</label><select id="fku" onchange="onKC()"></select></div>
+        <div class="fg"><label>KURUM RÜTBESİ</label><select id="fkr"></select></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>BRANŞ</label><select id="fbr" onchange="onBC()"></select></div>
+        <div class="fg"><label>BRANŞ RÜTBESİ</label><select id="fbrr"></select></div>
+      </div>
+      <div class="fg"><label>NOT (OPSİYONEL)</label><input type="text" id="fn" placeholder="Özel not..."></div>
+    </div>
+    <div class="m-foot"><button class="btn btn-outline" onclick="cm('mP')">İPTAL</button><button class="btn btn-lime" onclick="saveP()">KAYDET</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="mMR">
+  <div class="modal">
+    <div class="m-hdr"><div class="m-title">ANA RÜTBE EKLE</div><button class="m-x" onclick="cm('mMR')">✕</button></div>
+    <div class="m-body">
+      <div class="fg"><label>RÜTBE ADI</label><input type="text" id="mr_n" placeholder="General, Er..."></div>
+      <div class="fg"><label>SEVİYE (1=EN DÜŞÜK)</label><input type="text" id="mr_l" placeholder="1-20"></div>
+    </div>
+    <div class="m-foot"><button class="btn btn-outline" onclick="cm('mMR')">İPTAL</button><button class="btn btn-lime" onclick="saveMR()">EKLE</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="mK">
+  <div class="modal">
+    <div class="m-hdr"><div class="m-title" id="mKt">KURUM EKLE</div><button class="m-x" onclick="cm('mK')">✕</button></div>
+    <div class="m-body">
+      <div class="fg"><label>KURUM ADI</label><input type="text" id="k_n" placeholder="Kara Kuvvetleri..."></div>
+      <div class="fg-row">
+        <div class="fg"><label>RENK</label><input type="color" id="k_c" value="#4ade80"></div>
+        <div class="fg"><label>KOD</label><input type="text" id="k_cd" placeholder="KK, POL..."></div>
+      </div>
+      <div class="fg"><label>RÜTBELER (virgülle, yüksekten düşüğe)</label><input type="text" id="k_r" placeholder="Komutan, General, Albay..."></div>
+    </div>
+    <div class="m-foot"><button class="btn btn-outline" onclick="cm('mK')">İPTAL</button><button class="btn btn-lime" onclick="saveK()">KAYDET</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="mB">
+  <div class="modal">
+    <div class="m-hdr"><div class="m-title">BRANŞ EKLE</div><button class="m-x" onclick="cm('mB')">✕</button></div>
+    <div class="m-body">
+      <div class="fg"><label>BRANŞ ADI</label><input type="text" id="b_n" placeholder="Piyade, Trafik..."></div>
+      <div class="fg"><label>BAĞLI KURUM</label><select id="b_k"></select></div>
+      <div class="fg"><label>RÜTBELER (virgülle, yüksekten düşüğe)</label><input type="text" id="b_r" placeholder="Uzman, Kıdemli, Aday..."></div>
+    </div>
+    <div class="m-foot"><button class="btn btn-outline" onclick="cm('mB')">İPTAL</button><button class="btn btn-lime" onclick="saveB()">KAYDET</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="mLua">
+  <div class="modal lua-modal" style="max-width:680px;">
+    <div class="m-hdr"><div class="m-title">⬡ ROBLOX LUA AKTARIM</div><button class="m-x" onclick="cm('mLua')">✕</button></div>
+    <div class="m-body">
+      <div class="mtabs">
+        <div class="mtab active" onclick="mTab('lt-db',this)">VERİTABANI</div>
+        <div class="mtab" onclick="mTab('lt-srv',this)">SERVER</div>
+        <div class="mtab" onclick="mTab('lt-gui',this)">GUI</div>
+        <div class="mtab" onclick="mTab('lt-disc',this)">DİSCORD</div>
+        <div class="mtab" onclick="mTab('lt-guide',this)">KURULUM</div>
+      </div>
+      <div id="lt-db" class="mtab-c active"><p style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;">→ ServerStorage &gt; ModuleScript → adı: <strong style="color:var(--lime)">PersonelDB</strong></p><div class="lua-code" id="lc-db"></div></div>
+      <div id="lt-srv" class="mtab-c"><p style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;">→ ServerScriptService &gt; Script</p><div class="lua-code" id="lc-srv"></div></div>
+      <div id="lt-gui" class="mtab-c"><p style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;">→ StarterPlayer &gt; StarterPlayerScripts &gt; LocalScript</p><div class="lua-code" id="lc-gui"></div></div>
+      <div id="lt-disc" class="mtab-c">
+        <div class="fg" style="margin-bottom:10px;"><label>DİSCORD WEBHOOK URL</label><input type="text" id="wh" placeholder="https://discord.com/api/webhooks/..."></div>
+        <div class="lua-code" id="lc-disc"></div>
+      </div>
+      <div id="lt-guide" class="mtab-c">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text);line-height:2.2;letter-spacing:1px;">
+          <div style="color:var(--lime);font-size:12px;margin-bottom:6px;">KURULUM ADIMLARI</div>
+          <span style="color:var(--olive);">1.</span> Roblox Studio &gt; ServerStorage &gt; ModuleScript ekle → adını <span style="color:var(--lime)">PersonelDB</span> yap → VERİTABANI kodunu yapıştır<br>
+          <span style="color:var(--olive);">2.</span> ServerScriptService &gt; Script ekle → SERVER kodunu yapıştır<br>
+          <span style="color:var(--olive);">3.</span> StarterPlayer &gt; StarterPlayerScripts &gt; LocalScript ekle → GUI kodunu yapıştır<br>
+          <span style="color:var(--olive);">4.</span> (Opsiyonel) Discord: ayrı Script ekle → webhook URL'nizi girin<br>
+          <span style="color:var(--lime);">⚠</span> Game Settings &gt; Security &gt; <span style="color:var(--lime)">Allow HTTP Requests</span> AÇIK olmalı (Discord için)<br>
+          <span style="color:var(--lime);">⚠</span> Personel ekledikten sonra <span style="color:var(--lime)">LUA AKTAR</span> → VERİTABANI kodunu güncel kodla değiştir
+        </div>
+      </div>
+    </div>
+    <div class="m-foot" style="gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="cm('mLua')">KAPAT</button>
+      <button class="btn btn-lime" onclick="cpLua()">⬇ .LUA İNDİR</button>
+      <button class="btn btn-outline btn-sm" onclick="dlActiveLua()">⬇ BU SEKMEYİ İNDİR</button>
+      <button class="btn btn-lime" onclick="dlAllLua()">⬇ 4 SCRİPTİ İNDİR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SK='merkez_v4';
+let D={
+  mainRanks:[
+    {id:'mr1',name:'Er',level:1},{id:'mr2',name:'Onbaşı',level:2},{id:'mr3',name:'Çavuş',level:3},
+    {id:'mr4',name:'Teğmen',level:4},{id:'mr5',name:'Yüzbaşı',level:5},{id:'mr6',name:'Binbaşı',level:6},
+    {id:'mr7',name:'Albay',level:7},{id:'mr8',name:'General',level:8}
+  ],
+  kurumlar:[
+    {id:'k1',name:'Kara Kuvvetleri',color:'#4ade80',code:'KK',ranks:['Komutan','General','Albay','Binbaşı','Yüzbaşı','Teğmen','Onbaşı','Er']},
+    {id:'k2',name:'Emniyet Müdürlüğü',color:'#60a5fa',code:'POL',ranks:['Müdür','Komiser','Amir','Memur','Stajyer']}
+  ],
+  branches:[
+    {id:'b1',name:'Piyade',kurumId:'k1',ranks:['Uzman','Kıdemli','Temel','Aday']},
+    {id:'b2',name:'Komando',kurumId:'k1',ranks:['Uzman','Kıdemli','Temel','Aday']},
+    {id:'b3',name:'Trafik',kurumId:'k2',ranks:['Uzman','Kıdemli','Temel','Aday']},
+    {id:'b4',name:'Kriminal',kurumId:'k2',ranks:['Uzman','Kıdemli','Temel','Aday']}
+  ],
+  personel:[
+    {id:'p1',username:'xXShadowXx',robloxId:'112233',mainRank:'mr7',kurum:'k1',kurumRank:'Albay',branch:'b1',branchRank:'Uzman',note:''},
+    {id:'p2',username:'BlueHawk99',robloxId:'445566',mainRank:'mr4',kurum:'k2',kurumRank:'Memur',branch:'b3',branchRank:'Kıdemli',note:'Aktif'},
+    {id:'p3',username:'NightRider',robloxId:'778899',mainRank:'mr2',kurum:'k2',kurumRank:'Stajyer',branch:'b4',branchRank:'Aday',note:''}
+  ]
+};
+
+let ePid=null,sk='username',sd=1,fKu=null,fBr=null,activeLuaTab='lt-db';
+
+function sv(){try{localStorage.setItem(SK,JSON.stringify(D));}catch(e){}document.getElementById('st4').textContent=new Date().toLocaleTimeString('tr-TR');}
+function ld(){try{const r=localStorage.getItem(SK);if(r)D=JSON.parse(r);}catch(e){}}
+ld(); renderAll(); startClock();
+
+function startClock(){const t=()=>{document.getElementById('clk').textContent=new Date().toLocaleTimeString('tr-TR');setTimeout(t,1000);};t();}
+
+function renderAll(){renderSB();renderT();renderStats();fillFilters();}
+
+// SIDEBAR
+function renderSB(){
+  document.getElementById('sb_mr').innerHTML=[...D.mainRanks].sort((a,b)=>b.level-a.level).map(r=>`<div class="sb-item"><span>${r.name}</span><span class="sb-cnt">LV${r.level}</span></div>`).join('');
+  document.getElementById('sb_k').innerHTML=D.kurumlar.map(k=>{const c=D.personel.filter(p=>p.kurum===k.id).length;return`<div class="sb-item${fKu===k.id?' active':''}" onclick="setF('${k.id}',null)"><span style="color:${k.color}">▮</span>${k.name}<span class="sb-cnt">${c}</span></div>`;}).join('');
+  document.getElementById('sb_b').innerHTML=D.branches.map(b=>{const c=D.personel.filter(p=>p.branch===b.id).length;return`<div class="sb-item${fBr===b.id?' active':''}" onclick="setF(null,'${b.id}')">${b.name}<span class="sb-cnt">${c}</span></div>`;}).join('');
+}
+function setF(k,b){fKu=k;fBr=b;renderSB();renderT();}
+function toggleSB(el){const n=el.nextElementSibling;if(n)n.style.display=n.style.display==='none'?'':'none';}
+
+// STATS
+function renderStats(){
+  document.getElementById('st0').textContent=D.personel.length;
+  document.getElementById('st1').textContent=D.kurumlar.length;
+  document.getElementById('st2').textContent=D.branches.length;
+  document.getElementById('st3').textContent=D.mainRanks.length;
+}
+
+// TABLE
+function renderT(){
+  const q=document.getElementById('srch').value.toLowerCase();
+  const fk=document.getElementById('fk').value;
+  const fb=document.getElementById('fb').value;
+  let list=[...D.personel];
+  if(fKu)list=list.filter(p=>p.kurum===fKu);
+  if(fBr)list=list.filter(p=>p.branch===fBr);
+  if(fk)list=list.filter(p=>p.kurum===fk);
+  if(fb)list=list.filter(p=>p.branch===fb);
+  if(q)list=list.filter(p=>p.username.toLowerCase().includes(q)||p.robloxId.includes(q)||mrN(p.mainRank).toLowerCase().includes(q)||(p.kurumRank||'').toLowerCase().includes(q));
+  list.sort((a,b)=>{
+    let av,bv;
+    if(sk==='mainRank'){av=mrL(a.mainRank);bv=mrL(b.mainRank);}
+    else if(sk==='kurum'){av=kN(a.kurum);bv=kN(b.kurum);}
+    else{av=a[sk]||'';bv=b[sk]||'';}
+    return av<bv?-sd:av>bv?sd:0;
+  });
+  const tb=document.getElementById('tb');
+  const emp=document.getElementById('emp');
+  if(!list.length){tb.innerHTML='';emp.style.display='flex';return;}
+  emp.style.display='none';
+  tb.innerHTML=list.map(p=>{
+    const k=D.kurumlar.find(x=>x.id===p.kurum);
+    const b=D.branches.find(x=>x.id===p.branch);
+    const lv=Math.min(mrL(p.mainRank),6);
+    const kc=k?k.color:'#4a4a4a';
+    const ini=p.username.substring(0,2).toUpperCase();
+    return`<tr>
+      <td><div class="av-cell"><div class="av" style="border-color:${kc};color:${kc};">${ini}</div><div><div class="p-name">${p.username}</div><div class="p-id">#${p.robloxId||'—'}</div></div></div></td>
+      <td><span class="badge rl-${lv}">${mrN(p.mainRank)}</span></td>
+      <td><span class="badge b-kurum" style="border-color:${kc}44;color:${kc};">${k?k.name:'—'}</span></td>
+      <td><span class="badge b-rank">${p.kurumRank||'—'}</span></td>
+      <td><span class="badge b-branch">${b?b.name:'—'}</span></td>
+      <td><span class="badge b-sub">${p.branchRank||'—'}</span></td>
+      <td><div class="acts">
+        <button class="btn btn-outline btn-sm" title="Terfi" onclick="promo('${p.id}',1)">▲</button>
+        <button class="btn btn-outline btn-sm" title="Tenzil" onclick="promo('${p.id}',-1)">▼</button>
+        <button class="btn btn-outline btn-sm" onclick="openPersonel('${p.id}')">✎</button>
+        <button class="btn btn-red btn-sm" onclick="delP('${p.id}')">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function srt(k){if(sk===k)sd*=-1;else{sk=k;sd=1;}renderT();}
+function fillFilters(){
+  const fk=document.getElementById('fk');const cv=fk.value;
+  fk.innerHTML='<option value="">TÜM KURUMLAR</option>'+D.kurumlar.map(k=>`<option value="${k.id}">${k.name}</option>`).join('');fk.value=cv;
+  const fb=document.getElementById('fb');const cv2=fb.value;
+  fb.innerHTML='<option value="">TÜM BRANŞLAR</option>'+D.branches.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');fb.value=cv2;
+}
+
+// HELPERS
+function mrN(id){const r=D.mainRanks.find(x=>x.id===id);return r?r.name:'—';}
+function mrL(id){const r=D.mainRanks.find(x=>x.id===id);return r?r.level:0;}
+function kN(id){const k=D.kurumlar.find(x=>x.id===id);return k?k.name:'—';}
+function uid(){return'_'+Math.random().toString(36).substr(2,9);}
+
+// PERSONEL
+function openPersonel(id){
+  ePid=id||null;
+  document.getElementById('mPt').textContent=id?'PERSONEL DÜZENLE':'YENİ PERSONEL';
+  const mr=document.getElementById('fmr');
+  mr.innerHTML=[...D.mainRanks].sort((a,b)=>b.level-a.level).map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+  const fku=document.getElementById('fku');
+  fku.innerHTML='<option value="">— SEÇİNİZ —</option>'+D.kurumlar.map(k=>`<option value="${k.id}">${k.name}</option>`).join('');
+  if(id){
+    const p=D.personel.find(x=>x.id===id);
+    if(p){
+      document.getElementById('fu').value=p.username;
+      document.getElementById('fi').value=p.robloxId||'';
+      mr.value=p.mainRank;fku.value=p.kurum;
+      document.getElementById('fn').value=p.note||'';
+      onKC();document.getElementById('fkr').value=p.kurumRank||'';
+      document.getElementById('fbr').value=p.branch||'';
+      onBC();document.getElementById('fbrr').value=p.branchRank||'';
+    }
+  } else {
+    ['fu','fi','fn'].forEach(i=>document.getElementById(i).value='');
+    onKC();
+  }
+  om('mP');
+}
+function onKC(){
+  const kid=document.getElementById('fku').value;
+  const k=D.kurumlar.find(x=>x.id===kid);
+  document.getElementById('fkr').innerHTML='<option value="">— SEÇİNİZ —</option>'+(k?k.ranks.map(r=>`<option value="${r}">${r}</option>`).join(''):'');
+  const brs=D.branches.filter(b=>!kid||b.kurumId===kid);
+  document.getElementById('fbr').innerHTML='<option value="">— SEÇİNİZ —</option>'+brs.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  onBC();
+}
+function onBC(){
+  const bid=document.getElementById('fbr').value;
+  const b=D.branches.find(x=>x.id===bid);
+  document.getElementById('fbrr').innerHTML='<option value="">— SEÇİNİZ —</option>'+(b?b.ranks.map(r=>`<option value="${r}">${r}</option>`).join(''):'');
+}
+function saveP(){
+  const username=document.getElementById('fu').value.trim();
+  if(!username){toast('Kullanıcı adı zorunlu!','err');return;}
+  const obj={username,robloxId:document.getElementById('fi').value.trim(),mainRank:document.getElementById('fmr').value,kurum:document.getElementById('fku').value,kurumRank:document.getElementById('fkr').value,branch:document.getElementById('fbr').value,branchRank:document.getElementById('fbrr').value,note:document.getElementById('fn').value.trim()};
+  if(ePid){const p=D.personel.find(x=>x.id===ePid);if(p)Object.assign(p,obj);}
+  else D.personel.push({id:uid(),...obj});
+  sv();cm('mP');renderAll();toast(ePid?'Personel güncellendi!':'Personel eklendi!');
+}
+function delP(id){if(!confirm('Silmek istediğinize emin misiniz?'))return;D.personel=D.personel.filter(p=>p.id!==id);sv();renderAll();toast('Personel silindi.');}
+function promo(id,dir){
+  const p=D.personel.find(x=>x.id===id);if(!p)return;
+  const s=[...D.mainRanks].sort((a,b)=>a.level-b.level);
+  const ci=s.findIndex(r=>r.id===p.mainRank);const ni=ci+dir;
+  if(ni<0||ni>=s.length)return;
+  p.mainRank=s[ni].id;sv();renderT();
+  toast(dir>0?`${p.username} terfi etti ▲`:`${p.username} tenzil edildi ▼`);
+}
+
+// MAIN RANKS
+function openMR(){document.getElementById('mr_n').value='';document.getElementById('mr_l').value='';om('mMR');}
+function saveMR(){
+  const name=document.getElementById('mr_n').value.trim();
+  if(!name){toast('Ad zorunlu!','err');return;}
+  const level=parseInt(document.getElementById('mr_l').value)||Math.max(...D.mainRanks.map(r=>r.level),0)+1;
+  D.mainRanks.push({id:uid(),name,level});sv();cm('mMR');renderAll();renderRanksPg();toast('Rütbe eklendi!');
+}
+
+// KURUMLAR
+function openKurum(editId){
+  document.getElementById('mKt').textContent=editId?'KURUM DÜZENLE':'KURUM EKLE';
+  document.getElementById('k_n').value='';document.getElementById('k_c').value='#4ade80';
+  document.getElementById('k_cd').value='';document.getElementById('k_r').value='';
+  if(editId){const k=D.kurumlar.find(x=>x.id===editId);if(k){document.getElementById('k_n').value=k.name;document.getElementById('k_c').value=k.color;document.getElementById('k_cd').value=k.code||'';document.getElementById('k_r').value=k.ranks.join(', ');document.getElementById('mK').dataset.eid=editId;}}
+  else delete document.getElementById('mK').dataset.eid;
+  om('mK');
+}
+function saveK(){
+  const name=document.getElementById('k_n').value.trim();if(!name){toast('Ad zorunlu!','err');return;}
+  const obj={name,color:document.getElementById('k_c').value,code:document.getElementById('k_cd').value.trim().toUpperCase(),ranks:document.getElementById('k_r').value.split(',').map(s=>s.trim()).filter(Boolean)};
+  const eid=document.getElementById('mK').dataset.eid;
+  if(eid){const k=D.kurumlar.find(x=>x.id===eid);if(k)Object.assign(k,obj);}
+  else D.kurumlar.push({id:uid(),...obj});
+  sv();cm('mK');renderAll();renderKurumPg();toast('Kurum kaydedildi!');
+}
+
+// BRANCHES
+function openBranch(){
+  document.getElementById('b_n').value='';document.getElementById('b_r').value='';
+  document.getElementById('b_k').innerHTML='<option value="">— KURUM BAĞLAMA —</option>'+D.kurumlar.map(k=>`<option value="${k.id}">${k.name}</option>`).join('');
+  om('mB');
+}
+function saveB(){
+  const name=document.getElementById('b_n').value.trim();if(!name){toast('Ad zorunlu!','err');return;}
+  D.branches.push({id:uid(),name,kurumId:document.getElementById('b_k').value,ranks:document.getElementById('b_r').value.split(',').map(s=>s.trim()).filter(Boolean)});
+  sv();cm('mB');renderAll();renderBranchPg();toast('Branş eklendi!');
+}
+
+// PAGES
+function pg(name,btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.page,.page-scroll').forEach(p=>{p.style.display='none';p.classList.remove('active');});
+  if(name==='personnel'){const el=document.getElementById('pg-personnel');el.style.display='flex';el.classList.add('active');}
+  else{const el=document.getElementById('pg-'+name);el.style.display='block';el.classList.add('active');}
+  if(name==='ranks')renderRanksPg();
+  if(name==='kurumlar')renderKurumPg();
+  if(name==='branslar')renderBranchPg();
+  if(name==='json')renderJsonPg();
+}
+
+function renderRanksPg(){
+  const sorted=[...D.mainRanks].sort((a,b)=>b.level-a.level);
+  document.getElementById('rk-pg').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn btn-lime btn-sm" onclick="openMR()">+ RÜTBE EKLE</button></div>
+    <div class="rk-list">${sorted.map(r=>`
+      <div class="rk-row">
+        <span class="rk-num">${r.level}</span>
+        <input type="text" value="${r.name}" onchange="updMR('${r.id}',this.value)">
+        <button class="btn btn-outline btn-sm" onclick="movMR('${r.id}',1)">▲</button>
+        <button class="btn btn-outline btn-sm" onclick="movMR('${r.id}',-1)">▼</button>
+        <button class="btn btn-red btn-sm" onclick="delMR('${r.id}')">✕</button>
+      </div>`).join('')}</div>`;
+}
+function updMR(id,v){const r=D.mainRanks.find(x=>x.id===id);if(r){r.name=v;sv();renderSB();}}
+function movMR(id,dir){const s=[...D.mainRanks].sort((a,b)=>a.level-b.level);const i=s.findIndex(r=>r.id===id);const ni=i+dir;if(ni<0||ni>=s.length)return;const t=s[i].level;s[i].level=s[ni].level;s[ni].level=t;sv();renderRanksPg();renderSB();}
+function delMR(id){if(!confirm('Rütbeyi silmek istediğinize emin misiniz?'))return;D.mainRanks=D.mainRanks.filter(r=>r.id!==id);sv();renderAll();renderRanksPg();}
+
+function renderKurumPg(){
+  document.getElementById('ku-pg').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn btn-lime btn-sm" onclick="openKurum()">+ KURUM EKLE</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
+    ${D.kurumlar.map(k=>`
+      <div style="background:var(--card);border:1px solid var(--border);border-top:2px solid ${k.color};padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="color:${k.color};font-family:'Black Ops One',sans-serif;font-size:14px;letter-spacing:2px;">${k.code||k.name.substring(0,3).toUpperCase()}</span>
+          <span style="font-size:14px;font-weight:500;">${k.name}</span>
+          <span style="margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);">${D.personel.filter(p=>p.kurum===k.id).length} personel</span>
+        </div>
+        <label>RÜTBELER</label>
+        <input type="text" value="${k.ranks.join(', ')}" onchange="updKR('${k.id}',this.value)" style="margin-top:4px;font-size:11px;">
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button class="btn btn-outline btn-sm" onclick="openKurum('${k.id}')">DÜZENLE</button>
+          <button class="btn btn-red btn-sm" onclick="delK('${k.id}')">SİL</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+}
+function updKR(id,v){const k=D.kurumlar.find(x=>x.id===id);if(k){k.ranks=v.split(',').map(s=>s.trim()).filter(Boolean);sv();}}
+function delK(id){if(!confirm('Kurumu silmek istediğinize emin misiniz?'))return;D.kurumlar=D.kurumlar.filter(k=>k.id!==id);sv();renderAll();renderKurumPg();}
+
+function renderBranchPg(){
+  document.getElementById('br-pg').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button class="btn btn-lime btn-sm" onclick="openBranch()">+ BRANŞ EKLE</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">
+    ${D.branches.map(b=>{const k=D.kurumlar.find(x=>x.id===b.kurumId);const kc=k?k.color:'var(--lime)';return`
+      <div style="background:var(--card);border:1px solid var(--border);border-left:2px solid ${kc};padding:14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="font-size:14px;font-weight:500;">${b.name}</span>
+          ${k?`<span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:${kc};border:1px solid ${kc}44;padding:1px 5px;">${k.name}</span>`:''}
+          <span style="margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);">${D.personel.filter(p=>p.branch===b.id).length} personel</span>
+        </div>
+        <label>RÜTBELER</label>
+        <input type="text" value="${b.ranks.join(', ')}" onchange="updBR('${b.id}',this.value)" style="margin-top:4px;font-size:11px;">
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button class="btn btn-red btn-sm" onclick="delBr('${b.id}')">SİL</button>
+        </div>
+      </div>`;}).join('')}
+    </div>`;
+}
+function updBR(id,v){const b=D.branches.find(x=>x.id===id);if(b){b.ranks=v.split(',').map(s=>s.trim()).filter(Boolean);sv();}}
+function delBr(id){if(!confirm('Branşı silmek istediğinize emin misiniz?'))return;D.branches=D.branches.filter(b=>b.id!==id);sv();renderAll();renderBranchPg();}
+
+function renderJsonPg(){
+  document.getElementById('js-pg').innerHTML=`
+    <p style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:12px;letter-spacing:1px;">Verilerinizi buradan ham JSON olarak düzenleyebilirsiniz.</p>
+    <textarea class="json-ed" id="jed" spellcheck="false">${JSON.stringify(D,null,2)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-lime" onclick="impJ()">YÜKLE</button>
+      <button class="btn btn-outline" onclick="document.getElementById('jed').value=JSON.stringify(D,null,2)">YENİLE</button>
+      <button class="btn btn-outline" onclick="navigator.clipboard.writeText(JSON.stringify(D,null,2)).then(()=>toast('JSON kopyalandı!'))">KOPYALA</button>
+    </div>`;
+}
+function impJ(){try{const p=JSON.parse(document.getElementById('jed').value);if(p.personel&&p.kurumlar&&p.mainRanks){D=p;sv();renderAll();toast('JSON yüklendi!');}else toast('Geçersiz format!','err');}catch(e){toast('JSON hatası!','err');}}
+
+// LUA
+function openLua(){genDB();genSRV();genGUI();genDisc();om('mLua');}
+
+function genDB(){
+  const L=[];
+  L.push('-- MERKEZ Personel Veritabani');
+  L.push('-- Olusturuldu: '+new Date().toLocaleString('tr-TR'));
+  L.push('-- ServerStorage > ModuleScript > ad: PersonelDB');
+  L.push('');L.push('local DB = {}');L.push('');
+  L.push('DB.AnaRutbeler = {');
+  [...D.mainRanks].sort((a,b)=>b.level-a.level).forEach(r=>L.push(`  { id="${r.id}", ad="${r.name}", seviye=${r.level} },`));
+  L.push('}');L.push('');
+  L.push('DB.Kurumlar = {');
+  D.kurumlar.forEach(k=>{L.push(`  ["${k.id}"] = {`);L.push(`    ad="${k.name}", renk="${k.color}", kod="${k.code||''}",`);L.push(`    rutbeler={${k.ranks.map(r=>`"${r}"`).join(',')}},`);L.push('  },');});
+  L.push('}');L.push('');
+  L.push('DB.Branslar = {');
+  D.branches.forEach(b=>{L.push(`  ["${b.id}"] = {`);L.push(`    ad="${b.name}", kurumId="${b.kurumId||''}",`);L.push(`    rutbeler={${b.ranks.map(r=>`"${r}"`).join(',')}},`);L.push('  },');});
+  L.push('}');L.push('');
+  L.push('DB.Personel = {');
+  D.personel.forEach(p=>{L.push('  {');L.push(`    id="${p.id}", username="${p.username}", robloxId="${p.robloxId||''}",`);L.push(`    anaRutbe="${p.mainRank}", anaRutbeAd="${mrN(p.mainRank)}",`);L.push(`    kurum="${p.kurum}", kurumAd="${kN(p.kurum)}", kurumRutbe="${p.kurumRank||''}",`);L.push(`    brans="${p.branch}", bransRutbe="${p.branchRank||''}",`);if(p.note)L.push(`    not_="${p.note}",`);L.push('  },');});
+  L.push('}');L.push('');
+  L.push('function DB:BulUsername(username)');L.push('  for _,p in ipairs(self.Personel) do');L.push('    if string.lower(p.username)==string.lower(username) then return p end');L.push('  end');L.push('  return nil');L.push('end');L.push('');
+  L.push('function DB:BulID(userId)');L.push('  for _,p in ipairs(self.Personel) do');L.push('    if p.robloxId==tostring(userId) then return p end');L.push('  end');L.push('  return nil');L.push('end');L.push('');
+  L.push('return DB');
+  document.getElementById('lc-db').textContent=L.join('\n');
+}
+
+function genSRV(){
+  const L=[];
+  L.push('-- SERVER SCRIPT — ServerScriptService');L.push('');
+  L.push('local Players=game:GetService("Players")');
+  L.push('local ReplicatedStorage=game:GetService("ReplicatedStorage")');
+  L.push('local ServerStorage=game:GetService("ServerStorage")');L.push('');
+  L.push('local DB=require(ServerStorage:WaitForChild("PersonelDB"))');L.push('');
+  L.push('local PersonelGiris=Instance.new("RemoteEvent")');
+  L.push('PersonelGiris.Name="PersonelGiris"');
+  L.push('PersonelGiris.Parent=ReplicatedStorage');L.push('');
+  L.push('Players.PlayerAdded:Connect(function(player)');
+  L.push('  task.wait(2)');
+  L.push('  local kayit=DB:BulUsername(player.Name)');
+  L.push('  if not kayit then kayit=DB:BulID(player.UserId) end');L.push('');
+  L.push('  if kayit then');
+  L.push('    PersonelGiris:FireClient(player,{');
+  L.push('      bulundu=true, ad=kayit.username,');
+  L.push('      anaRutbeAd=kayit.anaRutbeAd,');
+  L.push('      kurumAd=kayit.kurumAd, kurumRutbe=kayit.kurumRutbe,');
+  L.push('      bransAd=kayit.brans, bransRutbe=kayit.bransRutbe,');
+  L.push('    })');
+  L.push('  else');
+  L.push('    PersonelGiris:FireClient(player,{bulundu=false})');
+  L.push('  end');
+  L.push('end)');
+  document.getElementById('lc-srv').textContent=L.join('\n');
+}
+
+function genGUI(){
+  const L=[];
+  L.push('-- LOCAL SCRIPT — StarterPlayerScripts');L.push('');
+  L.push('local Players=game:GetService("Players")');
+  L.push('local ReplicatedStorage=game:GetService("ReplicatedStorage")');
+  L.push('local TweenService=game:GetService("TweenService")');L.push('');
+  L.push('local player=Players.LocalPlayer');
+  L.push('local PlayerGui=player:WaitForChild("PlayerGui")');
+  L.push('local PersonelGiris=ReplicatedStorage:WaitForChild("PersonelGiris")');L.push('');
+  L.push('PersonelGiris.OnClientEvent:Connect(function(v)');
+  L.push('  if not v.bulundu then return end');L.push('');
+  L.push('  local sg=Instance.new("ScreenGui")');
+  L.push('  sg.Name="MerkezBildirim" sg.ResetOnSpawn=false sg.Parent=PlayerGui');L.push('');
+  L.push('  -- Ana cerceve');
+  L.push('  local fr=Instance.new("Frame")');
+  L.push('  fr.Size=UDim2.new(0,340,0,160)');
+  L.push('  fr.Position=UDim2.new(0.5,-170,0,-200)');
+  L.push('  fr.BackgroundColor3=Color3.fromRGB(8,10,6)');
+  L.push('  fr.BorderSizePixel=0 fr.Parent=sg');L.push('');
+  L.push('  -- Sol cubuk (yesil)');
+  L.push('  local bar=Instance.new("Frame")');
+  L.push('  bar.Size=UDim2.new(0,3,1,0)');
+  L.push('  bar.BackgroundColor3=Color3.fromRGB(163,230,53)');
+  L.push('  bar.BorderSizePixel=0 bar.Parent=fr');L.push('');
+  L.push('  -- Ust cizgi');
+  L.push('  local tc=Instance.new("Frame")');
+  L.push('  tc.Size=UDim2.new(1,0,0,1)');
+  L.push('  tc.BackgroundColor3=Color3.fromRGB(163,230,53)');
+  L.push('  tc.BorderSizePixel=0 tc.Parent=fr');L.push('');
+  L.push('  local function lbl(txt,px,py,sz,fw,col)');
+  L.push('    local l=Instance.new("TextLabel")');
+  L.push('    l.Size=UDim2.new(1,-20,0,sz+4)');
+  L.push('    l.Position=UDim2.new(0,12,0,py)');
+  L.push('    l.BackgroundTransparency=1');
+  L.push('    l.Text=txt l.TextSize=sz');
+  L.push('    l.Font=fw l.TextColor3=col');
+  L.push('    l.TextXAlignment=Enum.TextXAlignment.Left');
+  L.push('    l.Parent=fr');
+  L.push('  end');L.push('');
+  L.push('  lbl("⚔  MERKEZ — HOŞGELDİN",12,8,11,Enum.Font.GothamBold,Color3.fromRGB(163,230,53))');
+  L.push('  lbl(v.ad,12,26,19,Enum.Font.GothamBold,Color3.fromRGB(212,224,176))');
+  L.push('  lbl(v.anaRutbeAd.." · "..v.kurumAd.." — "..v.kurumRutbe,12,52,12,Enum.Font.Gotham,Color3.fromRGB(100,130,80))');
+  L.push('  lbl("BRANŞ: "..(v.bransAd~=""and v.bransAd or"—").."  /  "..(v.bransRutbe~=""and v.bransRutbe or"—"),12,70,11,Enum.Font.GothamMono,Color3.fromRGB(74,100,58))');L.push('');
+  L.push('  local sep=Instance.new("Frame")');
+  L.push('  sep.Size=UDim2.new(1,-20,0,1) sep.Position=UDim2.new(0,10,0,94)');
+  L.push('  sep.BackgroundColor3=Color3.fromRGB(42,48,24) sep.BorderSizePixel=0 sep.Parent=fr');L.push('');
+  L.push('  lbl(os.date("%d/%m/%Y  %H:%M"),12,100,10,Enum.Font.GothamMono,Color3.fromRGB(58,66,40))');L.push('');
+  L.push('  -- Animasyon: asagi in');
+  L.push('  TweenService:Create(fr,TweenInfo.new(0.55,Enum.EasingStyle.Back,Enum.EasingDirection.Out),');
+  L.push('    {Position=UDim2.new(0.5,-170,0,20)}):Play()');L.push('');
+  L.push('  task.delay(7,function()');
+  L.push('    local tw=TweenService:Create(fr,TweenInfo.new(0.4,Enum.EasingStyle.Quad,Enum.EasingDirection.In),');
+  L.push('      {Position=UDim2.new(0.5,-170,0,-200)})');
+  L.push('    tw:Play() tw.Completed:Connect(function() sg:Destroy() end)');
+  L.push('  end)');
+  L.push('end)');
+  document.getElementById('lc-gui').textContent=L.join('\n');
+}
+
+function genDisc(){
+  const wh=document.getElementById('wh')?.value||'WEBHOOK_URL_BURAYA';
+  const L=[];
+  L.push('-- DISCORD WEBHOOK — ServerScriptService');
+  L.push('-- Game Settings > Security > Allow HTTP Requests = ACIK olmali');L.push('');
+  L.push('local Players=game:GetService("Players")');
+  L.push('local HttpService=game:GetService("HttpService")');
+  L.push('local ServerStorage=game:GetService("ServerStorage")');L.push('');
+  L.push('local DB=require(ServerStorage:WaitForChild("PersonelDB"))');
+  L.push(`local WEBHOOK="${wh}"`);L.push('');
+  L.push('local function Discord(embed)');
+  L.push('  pcall(function()');
+  L.push('    HttpService:PostAsync(WEBHOOK,');
+  L.push('      HttpService:JSONEncode({embeds={embed}}),');
+  L.push('      Enum.HttpContentType.ApplicationJson)');
+  L.push('  end)');
+  L.push('end');L.push('');
+  L.push('Players.PlayerAdded:Connect(function(player)');
+  L.push('  task.wait(2)');
+  L.push('  local k=DB:BulUsername(player.Name) or DB:BulID(player.UserId)');
+  L.push('  if not k then return end');L.push('');
+  L.push('  Discord({');
+  L.push('    title="⚔ MERKEZ — Personel Girişi",');
+  L.push('    color=0x4ade80,');
+  L.push('    fields={');
+  L.push('      {name="Kullanıcı",value=k.username,inline=true},');
+  L.push('      {name="Roblox ID",value=k.robloxId,inline=true},');
+  L.push('      {name="Ana Rütbe",value=k.anaRutbeAd,inline=true},');
+  L.push('      {name="Kurum",value=k.kurumAd,inline=true},');
+  L.push('      {name="Kurum Rütbesi",value=k.kurumRutbe,inline=true},');
+  L.push('      {name="Branş",value=k.brans~=""and k.brans or"—",inline=true},');
+  L.push('    },');
+  L.push('    footer={text="MERKEZ Personel Sistemi"},');
+  L.push('    timestamp=os.date("!%Y-%m-%dT%H:%M:%SZ")');
+  L.push('  })');
+  L.push('end)');
+  document.getElementById('lc-disc').textContent=L.join('\n');
+}
+
+function mTab(id,el){
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.mtab-c').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  activeLuaTab=id;
+  if(id==='lt-disc')genDisc();
+}
+
+function dlLua(codeId, filename){
+  const el=document.getElementById(codeId);
+  if(!el)return;
+  const blob=new Blob([el.textContent],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('İndiriliyor: '+filename);
+}
+
+function dlActiveLua(){
+  const map={'lt-db':'lc-db','lt-srv':'lc-srv','lt-gui':'lc-gui','lt-disc':'lc-disc'};
+  const names={'lt-db':'PersonelDB.lua','lt-srv':'ServerScript.lua','lt-gui':'LocalScript_GUI.lua','lt-disc':'DiscordWebhook.lua'};
+  const cid=map[activeLuaTab];
+  if(!cid)return;
+  dlLua(cid, names[activeLuaTab]||'script.lua');
+}
+
+function dlAllLua(){
+  // Tüm scriptleri sırayla indir
+  const files=[
+    {id:'lc-db',  name:'PersonelDB.lua'},
+    {id:'lc-srv', name:'ServerScript.lua'},
+    {id:'lc-gui', name:'LocalScript_GUI.lua'},
+    {id:'lc-disc',name:'DiscordWebhook.lua'},
+  ];
+  files.forEach((f,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById(f.id);
+      if(!el||!el.textContent.trim())return;
+      const blob=new Blob([el.textContent],{type:'text/plain'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=f.name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    },i*400);
+  });
+  toast('4 dosya indiriliyor...');
+}
+
+function cpLua(){
+  const map={'lt-db':'lc-db','lt-srv':'lc-srv','lt-gui':'lc-gui','lt-disc':'lc-disc','lt-guide':'lc-db'};
+  const nameMap={'lt-db':'PersonelDB','lt-srv':'ServerScript','lt-gui':'GUIScript','lt-disc':'DiscordWebhook','lt-guide':'PersonelDB'};
+  const elId=map[activeLuaTab];
+  const el=document.getElementById(elId);
+  if(!el)return;
+  const code=el.textContent;
+  const fname=(nameMap[activeLuaTab]||'Script')+'.lua';
+  const blob=new Blob([code],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=fname;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast(fname+' indirildi!');
+}
+
+// MODAL
+function om(id){document.getElementById(id).classList.add('open');}
+function cm(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// TOAST
+function toast(msg,type='ok'){const t=document.createElement('div');t.className='toast'+(type==='err'?' err':'');t.textContent=(type==='err'?'✕ ':'✓ ')+msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+// Header'dan direkt indir (modal açmadan, kod üret + indir)
+function dlAllLuaDirect(){
+  genDB(); genSRV(); genGUI(); genDisc();
+  const files=[
+    {id:'lc-db',  name:'1_PersonelDB.lua'},
+    {id:'lc-srv', name:'2_ServerScript.lua'},
+    {id:'lc-gui', name:'3_LocalScript_GUI.lua'},
+    {id:'lc-disc',name:'4_DiscordWebhook.lua'},
+  ];
+  files.forEach((f,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById(f.id);
+      if(!el||!el.textContent.trim())return;
+      const blob=new Blob([el.textContent],{type:'text/plain'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=f.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+    },i*500);
+  });
+  toast('4 .lua dosyası indiriliyor — Studio\'ya sürükle bırak!');
+}
+
+// Discord input live update
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='wh')genDisc();});
+</script>
+</body>
+</html>
